@@ -197,9 +197,10 @@ sub RouteOnLaunch()
         m.video.visible=false
     end if
 
+    ' Subscribed → Live TV. Free time used up → paywall right after splash.
     if isUserPro()
         ShowLivePlayerScreen()
-    else if GetRemainingSeconds() <= 0
+    else if not HasFreeTimeRemaining()
         ShowSubscriptionScreen()
     else
         ShowLivePlayerScreen()

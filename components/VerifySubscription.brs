@@ -4,13 +4,31 @@ sub VerifySubscription()
     m.top.isSubscribed = false
     m.recoveryInGrace = false
 
+    ' Fallback: if ChannelStore never responds, still route after splash
+    m.subCheckTimer = CreateObject("roSGNode", "Timer")
+    m.subCheckTimer.duration = 8
+    m.subCheckTimer.repeat = false
+    m.subCheckTimer.observeField("fire", "onSubscriptionCheckTimeout")
+    m.subCheckTimer.control = "start"
+
     m.global.AddField("channelStorecheck", "node", false)
     m.global.channelStorecheck = CreateObject("roSGNode", "ChannelStore")
     m.global.channelStorecheck.ObserveField("purchases", "onGetAllPurchasesForChecking")
     m.global.channelStorecheck.command = "getAllPurchases"
 end sub
 
+sub onSubscriptionCheckTimeout()
+    if m.global.launchRoutePending = true
+        m.top.isSubscribed = false
+        OnSubscriptionCheckFinished()
+    end if
+end sub
+
 sub OnSubscriptionCheckFinished()
+    if m.subCheckTimer <> invalid
+        m.subCheckTimer.control = "stop"
+        m.subCheckTimer.unobserveField("fire")
+    end if
     if m.global.launchRoutePending = true
         m.global.launchRoutePending = false
         scene = m.top.getScene()
