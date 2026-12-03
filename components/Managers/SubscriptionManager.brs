@@ -1,19 +1,19 @@
-' SubscriptionManager — subscription products and pro-user state
+' SubscriptionManager — ApnaTV subscription products and pro-user state
 
 function GetMonthlySubscriptionProductId() as String
-    return "Comfort_Couch_Monthly"
+    return "apnatvmonthly"
 end function
 
 function GetYearlySubscriptionProductId() as String
-    return "Comfort_Couch_Yearly"
+    return "apnatvyearly"
 end function
 
 function GetMonthlySubscriptionTitle() as String
-    return "Comfort Couch Monthly"
+    return "ApnaTV Monthly"
 end function
 
 function GetYearlySubscriptionTitle() as String
-    return "Comfort Couch Yearly"
+    return "ApnaTV Yearly"
 end function
 
 function GetMonthlySubscriptionPrice() as String
@@ -39,12 +39,14 @@ function GetAppScene() as Object
 end function
 
 function isUserPro() as Boolean
-    ' Subscriptions are not offered — treat all users as unrestricted
-    return true
+    scene = GetAppScene()
+    if scene = invalid
+        return false
+    end if
+    return scene.isSubscribed = true
 end function
 
 sub OnUserBecamePro()
-    ' Pro users are never restricted by the free usage timer
     scene = GetAppScene()
     if scene <> invalid
         scene.isSubscribed = true

@@ -1,7 +1,7 @@
 sub init()
     InitScreenStack()
     m.top.AppLimit=7
-    m.top.isSubscribed=true
+    m.top.isSubscribed=false
     m.routedOnLaunch=false
     InitUsageTimer()
     m.global.launchRoutePending=true
@@ -184,7 +184,7 @@ sub CallMenuScreen()
 
 end sub
 
-' Routes to Live TV after splash (no subscription / free-time gate)
+' Routes free/pro users to Live TV or paywall after splash + subscription check
 sub RouteOnLaunch()
     if m.routedOnLaunch=true
         return
@@ -197,8 +197,13 @@ sub RouteOnLaunch()
         m.video.visible=false
     end if
 
-    m.top.isSubscribed = true
-    ShowLivePlayerScreen()
+    if isUserPro()
+        ShowLivePlayerScreen()
+    else if GetRemainingSeconds() <= 0
+        ShowSubscriptionScreen()
+    else
+        ShowLivePlayerScreen()
+    end if
 end sub
 
 sub hideLandingUi()

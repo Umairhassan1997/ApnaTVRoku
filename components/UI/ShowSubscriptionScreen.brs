@@ -95,7 +95,7 @@ sub onGetPurchases(event as object)
         for each purchase in allPurchases
             ?"purchase>  " purchase
 
-            if purchase.code = m.order_identifier 'or purchase.code = "TikTok_Subscription"
+            if purchase.code = m.order_identifier or IsActiveSubscriptionProduct(purchase.code)
 
 
                 datetime.FromISO8601String(purchase.expirationDate)
@@ -175,11 +175,11 @@ sub OnGetCatalog(event as object)
 
             ?"product => " product
             m.productType = ""
-            if product.code = m.order_identifier
+            if product.code = m.order_identifier or IsActiveSubscriptionProduct(product.code)
 
                 if product.productType = "MonthlySub"
                     m.productType = "MonthlySub"
-                else if m.productType="YearlySub"
+                else if product.productType = "YearlySub"
                     m.productType = "YearlySub"
                 end if
                 subscriptions.Push(product.name + " " + product.cost)
